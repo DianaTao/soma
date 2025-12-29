@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Todo {
+  id           Int              @id @default(autoincrement())
+  title        String
+  createdAt    DateTime         @default(now())
+  dueDate      DateTime?
+  imageUrl     String?
+  dependencies TodoDependency[] @relation("DependentTask")
+  dependents   TodoDependency[] @relation("RequiredTask")
+}
+
+model TodoDependency {
+  id             Int      @id @default(autoincrement())
+  dependentId    Int
+  requiredId     Int
+  dependent      Todo     @relation("DependentTask", fields: [dependentId], references: [id], onDelete: Cascade)
+  required       Todo     @relation("RequiredTask", fields: [requiredId], references: [id], onDelete: Cascade)
+
+  @@unique([dependentId, requiredId])
+  @@index([dependentId])
+  @@index([requiredId])
+}
